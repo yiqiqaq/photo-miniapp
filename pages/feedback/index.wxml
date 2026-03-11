@@ -1,0 +1,35 @@
+<t-navbar title="意见反馈" left-arrow />
+
+<view class="page feedback-page">
+  <view class="card">
+    <view class="label">请描述你的问题或建议</view>
+    <t-textarea
+      value="{{content}}"
+      placeholder="例如：希望增加… / 页面有问题…"
+      maxlength="300"
+      indicator
+      disableDefaultPadding="{{true}}"
+      bind:change="onContentChange"
+      t-class="textarea"
+    />
+  </view>
+
+  <view class="footer">
+    <t-button theme="light" size="large" block bind:tap="onCancel">取消</t-button>
+    <t-button theme="primary" size="large" block disabled="{{!content.trim()}}" bind:tap="onConfirm">确认</t-button>
+  </view>
+
+  <view wx:if="{{admin}}" class="admin">
+    <t-divider />
+    <view class="admin__title">管理员可见：反馈列表</view>
+    <t-cell
+      wx:for="{{feedbackList}}"
+      wx:key="id"
+      title="{{item.content}}"
+      description="{{item.timeText}} · {{item.openid}}"
+      bordered="{{false}}"
+    />
+    <view wx:if="{{!feedbackList.length}}" class="admin__empty">暂无反馈</view>
+  </view>
+</view>
+

@@ -4,6 +4,7 @@ Component({
   data: {
     value: '', // 初始值设置为空，避免第一次加载时闪烁
     unreadNum: 0, // 未读消息数量
+    badgeProps: null,
     list: [
       {
         icon: 'home',
@@ -51,7 +52,11 @@ Component({
 
     /** 设置未读消息数量 */
     setUnreadNum(unreadNum) {
-      this.setData({ unreadNum });
+      const n = Number(unreadNum || 0);
+      this.setData({
+        unreadNum: n,
+        badgeProps: n > 0 ? { count: n } : null,
+      });
     },
   },
 });

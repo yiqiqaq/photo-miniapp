@@ -1,5 +1,6 @@
 // pages/message/message.js
 import { fetchMessageList, markMessagesRead } from '~/mock/chat';
+import { followUser, getFollowingIds, getInteractions, markInteractionRead } from '../../utils/social';
 
 const app = getApp();
 const { socket } = app.globalData; // 获取已连接的 socketTask
@@ -9,12 +10,17 @@ Page({
   /** 页面的初始数据 */
   data: {
     messageList: [], // 完整消息列表 { userId, name, avatar, messages }
+    followingMessageList: [], // 关注的人消息列表
+    interactionList: [], // 互动消息列表
+    followingIds: [],
     loading: true, // 是否正在加载（用于下拉刷新）
   },
 
   /** 生命周期函数--监听页面加载 */
   onLoad(options) {
     this.getMessageList();
+    this.refreshInteractions();
+    this.refreshFollowingIds();
     // 处理接收到的数据
     socket.onMessage((data) => {
       data = JSON.parse(data);
@@ -28,7 +34,10 @@ Page({
           this.setMessagesRead(userId);
           currentUser.eventChannel.emit('update', user);
         }
-        this.setData({ messageList: this.data.messageList });
+        this.setData({
+          messageList: this.data.messageList,
+          followingMessageList: this.filterFollowingMessages(this.data.messageList),
+        });
         app.setUnreadNum(this.computeUnreadNum());
       }
     });
@@ -40,6 +49,11 @@ Page({
   /** 生命周期函数--监听页面显示 */
   onShow() {
     currentUser = null;
+    this.refreshInteractions();
+    this.refreshFollowingIds();
+    this.setData({
+      followingMessageList: this.filterFollowingMessages(this.data.messageList),
+    });
   },
 
   /** 生命周期函数--监听页面隐藏 */
@@ -60,8 +74,60 @@ Page({
   /** 获取完整消息列表 */
   getMessageList() {
     fetchMessageList().then(({ data }) => {
-      this.setData({ messageList: data, loading: false });
+      this.setData({
+        messageList: data,
+        followingMessageList: this.filterFollowingMessages(data),
+        loading: false,
+      });
     });
+  },
+
+  filterFollowingMessages(list) {
+    const followingIds = this.data.followingIds.length ? this.data.followingIds : getFollowingIds();
+    if (!followingIds.length) return [];
+    return (Array.isArray(list) ? list : []).filter((u) => followingIds.includes(u.userId));
+  },
+
+  refreshFollowingIds() {
+    this.setData({ followingIds: getFollowingIds() });
+  },
+
+  refreshInteractions() {
+    const formatTime = (time) => {
+      const d = new Date(time);
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      const h = d.getHours();
+      const mm = `${d.getMinutes()}`.padStart(2, '0');
+      return `${m}/${day} ${h}:${mm}`;
+    };
+
+    const interactionList = getInteractions()
+      .slice()
+      .sort((a, b) => (b.time || 0) - (a.time || 0))
+      .map((it) => ({
+        ...it,
+        timeText: it.time ? formatTime(it.time) : '',
+      }));
+    this.setData({ interactionList });
+  },
+
+  onFollowTap(e) {
+    const { userId, userName, userAvatar } = e.currentTarget.dataset;
+    followUser({ userId, name: userName, avatar: userAvatar });
+    this.refreshFollowingIds();
+    this.setData({
+      followingMessageList: this.filterFollowingMessages(this.data.messageList),
+    });
+    this.refreshInteractions();
+    wx.showToast({ title: '已关注', icon: 'none' });
+  },
+
+  onInteractionTap(e) {
+    const { id } = e.currentTarget.dataset;
+    if (!id) return;
+    markInteractionRead(id);
+    this.refreshInteractions();
   },
 
   /** 通过 userId 获取 user 对象和下标 */
@@ -87,7 +153,7 @@ Page({
   /** 打开对话页 */
   toChat(event) {
     const { userId } = event.currentTarget.dataset;
-    wx.navigateTo({ url: `/pages/chat/index?userId${userId}` }).then(({ eventChannel }) => {
+    wx.navigateTo({ url: `/pages/chat/index?userId=${userId}` }).then(({ eventChannel }) => {
       currentUser = { userId, eventChannel };
       const { user } = this.getUserById(userId);
       eventChannel.emit('update', user);

@@ -8,9 +8,31 @@
   border-radius: 9px;
   background: @bg-color-white;
 
+  &__media {
+    position: relative;
+    width: 340rpx;
+    height: 340rpx;
+    overflow: hidden;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+  }
+
   &__image {
     width: 340rpx;
     height: 340rpx;
+  }
+
+  &__watermark {
+    position: absolute;
+    right: 14rpx;
+    bottom: 14rpx;
+    padding: 8rpx 12rpx;
+    font-size: 20rpx;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
   }
 
   &__info {

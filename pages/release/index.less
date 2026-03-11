@@ -34,6 +34,9 @@
       padding: 0;
     }
   }
+  .watermark {
+    padding: 0 32rpx;
+  }
   .taggroup {
     .cell-title-class {
       width: 81rpx * 2;
@@ -51,7 +54,7 @@
     justify-content: space-evenly;
     padding: 32rpx;
     position: fixed;
-    bottom: 64rpx;
+    bottom: calc(64rpx + env(safe-area-inset-bottom));
     .btn-class {
       width: 163.5rpx * 2;
       margin: 0;

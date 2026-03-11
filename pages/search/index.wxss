@@ -92,3 +92,58 @@
 .search-page .search-item .history-item {
   background: #e7e7e7;
 }
+
+.rank-list {
+  margin-top: 24rpx;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 0;
+}
+
+.rank-no {
+  width: 52rpx;
+  text-align: center;
+  font-weight: 700;
+  color: #00000099;
+}
+
+.rank-no.top {
+  color: #0052d9;
+}
+
+.rank-cover {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 16rpx;
+  background: #f3f3f3;
+}
+
+.rank-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank-desc {
+  font-size: 28rpx;
+  color: #000000e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-meta {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #00000066;
+}
+
+.rank-empty {
+  padding: 40rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: #00000066;
+}

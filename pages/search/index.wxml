@@ -36,19 +36,24 @@
     </view>
     <view class="popular-wrap">
       <view class="search-header">
-        <text class="search-title">搜索发现</text>
+        <text class="search-title">浏览排行</text>
       </view>
-      <view class="search-content">
+      <view class="rank-list">
         <view
-          class="search-item"
-          hover-class="hover-history-item"
-          wx:for="{{popularWords}}"
-          bind:tap="handlePopularTap"
-          data-index="{{index}}"
-          wx:key="*this"
+          class="rank-item"
+          wx:for="{{rankList}}"
+          wx:key="postId"
+          bind:tap="toPost"
+          data-post-id="{{item.postId}}"
         >
-          <t-tag class="popular-item margin-12" max-width="{{343}}" variant="light" icon="search"> {{item}} </t-tag>
+          <view class="rank-no {{index<3 ? 'top' : ''}}">{{index+1}}</view>
+          <image class="rank-cover" src="{{item.coverUrl}}" mode="aspectFill" />
+          <view class="rank-info">
+            <view class="rank-desc">{{item.desc || '无文案'}}</view>
+            <view class="rank-meta">浏览 {{item.views}}</view>
+          </view>
         </view>
+        <view wx:if="{{!rankList.length}}" class="rank-empty">暂无排行数据</view>
       </view>
     </view>
   </view>

@@ -1,48 +1,34 @@
 import request from '~/api/request';
 import useToastBehavior from '~/behaviors/useToast';
+import { getFollowing, getFollowers } from '../../utils/social';
 
 Page({
   behaviors: [useToastBehavior],
 
   data: {
     isLoad: false,
-    service: [],
     personalInfo: {},
+    followingCount: 0,
+    followerCount: 0,
     gridList: [
-      {
-        name: '全部发布',
-        icon: 'root-list',
-        type: 'all',
-        url: '',
-      },
-      {
-        name: '审核中',
-        icon: 'search',
-        type: 'progress',
-        url: '',
-      },
       {
         name: '已发布',
         icon: 'upload',
         type: 'published',
-        url: '',
+        url: '/pages/my/list/index?type=published',
       },
       {
         name: '草稿箱',
         icon: 'file-copy',
         type: 'draft',
-        url: '',
+        url: '/pages/my/list/index?type=draft',
       },
     ],
 
     settingList: [
-      { name: '联系客服', icon: 'service', type: 'service' },
+      { name: '联系客服', icon: 'service', type: 'service', url: '/pages/feedback/index' },
       { name: '设置', icon: 'setting', type: 'setting', url: '/pages/setting/index' },
     ],
-  },
-
-  onLoad() {
-    this.getServiceList();
   },
 
   async onShow() {
@@ -50,18 +36,15 @@ Page({
     const personalInfo = await this.getPersonalInfo();
 
     if (Token) {
+      wx.setStorageSync('profile_name', personalInfo?.name || '');
+      wx.setStorageSync('profile_avatar', personalInfo?.image || '');
       this.setData({
         isLoad: true,
         personalInfo,
+        followingCount: getFollowing().length,
+        followerCount: getFollowers().length,
       });
     }
-  },
-
-  getServiceList() {
-    request('/api/getServiceList').then((res) => {
-      const { service } = res.data.data;
-      this.setData({ service });
-    });
   },
 
   async getPersonalInfo() {
@@ -80,8 +63,11 @@ Page({
   },
 
   onEleClick(e) {
-    const { name, url } = e.currentTarget.dataset.data;
-    if (url) return;
+    const { name, url } = e.currentTarget.dataset;
+    if (url) {
+      wx.navigateTo({ url });
+      return;
+    }
     this.onShowToast('#t-toast', name);
   },
 });

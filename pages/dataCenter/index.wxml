@@ -30,7 +30,7 @@
 
   <view class="card third">
     <view class="card-header">
-      <view class="card-header__title"> 完播率 </view>
+      <view class="card-header__title"> 浏览量（近7天） </view>
     </view>
     <view class="card-content">
       <view class="card-content__item" wx:for="{{completeRateDataList}}" wx:for-item="item" wx:key="index">
@@ -42,12 +42,4 @@
     </view>
   </view>
 
-  <view class="card forth">
-    <view class="card-header">
-      <view class="card-header__title"> 按区域统计 </view>
-    </view>
-    <view class="card-content">
-      <t-empty icon="info-circle-filled" description="Empty Data" />
-    </view>
-  </view>
 </view>

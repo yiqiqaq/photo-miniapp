@@ -3,6 +3,7 @@ import config from './config';
 import Mock from './mock/index';
 import createBus from './utils/eventBus';
 import { connectSocket, fetchUnreadNum } from './mock/chat';
+import { isNotifyEnabled } from './utils/notifySettings';
 
 if (config.isMock) {
   Mock();
@@ -45,7 +46,9 @@ App({
     const socket = connectSocket();
     socket.onMessage((data) => {
       data = JSON.parse(data);
-      if (data.type === 'message' && !data.data.message.read) this.setUnreadNum(this.globalData.unreadNum + 1);
+      if (data.type === 'message' && !data.data.message.read) {
+        if (isNotifyEnabled('message')) this.setUnreadNum(this.globalData.unreadNum + 1);
+      }
     });
     this.globalData.socket = socket;
   },

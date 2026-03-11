@@ -1,0 +1,76 @@
+<t-navbar title="{{navTitle}}" left-arrow />
+
+<view class="page post-page">
+  <t-image class="cover" src="{{coverUrl}}" mode="aspectFill" />
+  <view class="wm" wx:if="{{watermark}}">{{watermark}}</view>
+
+  <view class="body">
+    <view class="author-row">
+      <view class="author" bind:tap="onAuthorTap">
+        <t-avatar image="{{authorAvatar}}" size="small" />
+        <view class="author__name">{{authorName}}</view>
+        <view class="follow-badge" wx:if="{{showFollow}}" bind:tap="onFollowTap">{{isFollowingAuthor ? '已关注' : '+关注'}}</view>
+      </view>
+      <view class="views">浏览 {{views}}</view>
+    </view>
+
+    <view class="desc" wx:if="{{desc}}">{{desc}}</view>
+
+    <view class="comment-section">
+      <view class="comment-title">评论</view>
+      <view wx:if="{{!comments.length}}" class="comment-empty">暂无评论</view>
+      <view wx:for="{{comments}}" wx:key="id" class="comment-item">
+        <view class="comment-item__head">
+          <t-avatar image="{{item.authorAvatar}}" size="small" />
+          <view class="comment-item__name">{{item.authorName}}</view>
+        </view>
+        <view class="comment-item__content">{{item.content}}</view>
+      </view>
+    </view>
+
+    <view class="tags" wx:if="{{tags.length}}">
+      <t-tag wx:for="{{tags}}" wx:key="*this" size="small" variant="light">{{item}}</t-tag>
+    </view>
+    <t-divider />
+    <view class="loc" wx:if="{{locationText}}">
+      <view class="loc__label">位置</view>
+      <view class="loc__value">{{locationText}}</view>
+    </view>
+  </view>
+</view>
+
+<!-- 评论写入区：位于点赞收藏上方 -->
+<view class="comment-input">
+  <input
+    class="comment-input__field"
+    value="{{commentValue}}"
+    placeholder="写评论…"
+    confirm-type="send"
+    bindinput="onCommentInput"
+    bindconfirm="submitComment"
+  />
+  <t-button
+    class="comment-send {{commentValue.trim() ? 'active' : ''}}"
+    size="small"
+    theme="primary"
+    disabled="{{!commentValue.trim()}}"
+    bind:tap="submitComment"
+  >
+    发送
+  </t-button>
+</view>
+
+<!-- 最下方：点赞/收藏 + 数量 -->
+<view class="bottom-bar">
+  <view class="bottom-bar__left">
+    <view class="action" bind:tap="toggleLike">
+      <t-icon class="action__icon" name="{{liked ? 'thumb-up-filled' : 'thumb-up'}}" />
+      <text class="action__text">点赞 {{likes}}</text>
+    </view>
+    <view class="action" bind:tap="toggleFavorite">
+      <t-icon class="action__icon" name="{{favorited ? 'star-filled' : 'star'}}" />
+      <text class="action__text">收藏 {{favorites}}</text>
+    </view>
+  </view>
+</view>
+

@@ -1,0 +1,48 @@
+@import '/variable.less';
+
+.feedback-page {
+  min-height: 100vh;
+  background: #fff;
+  padding: 24rpx 30rpx calc(env(safe-area-inset-bottom) + 24rpx);
+  box-sizing: border-box;
+}
+
+.card {
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #f7f7f7;
+}
+
+.label {
+  font-size: 28rpx;
+  color: #000000e6;
+  margin-bottom: 16rpx;
+  font-weight: 600;
+}
+
+.textarea {
+  background: transparent;
+}
+
+.footer {
+  margin-top: 24rpx;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18rpx;
+}
+
+.admin {
+  margin-top: 24rpx;
+  &__title {
+    font-size: 26rpx;
+    color: #00000099;
+    margin: 18rpx 0 10rpx;
+  }
+  &__empty {
+    padding: 24rpx 0;
+    text-align: center;
+    color: #00000066;
+    font-size: 26rpx;
+  }
+}
+

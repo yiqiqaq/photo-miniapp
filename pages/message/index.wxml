@@ -1,25 +1,75 @@
 <wxs src="./index.wxs" module="utils" />
 
-<nav nav-type="title" title-text="全部消息"></nav>
-<scroll-view
-  class="message-list"
-  scroll-y
-  refresher-enabled
-  refresher-triggered="{{ loading }}"
-  bindrefresherrefresh="getMessageList"
->
-  <t-cell
-    wx:for="{{ messageList }}"
-    wx:key="index"
-    t-class-image="avatar"
-    t-class-description="content {{ utils.isRead(item.messages) ? '' : 'unread' }}"
-    image="{{ item.avatar }}"
-    title="{{ item.name }}"
-    description="{{ item.messages[item.messages.length - 1].content }}"
-    hover
-    bind:tap="toChat"
-    data-user-id="{{ item.userId }}"
-  >
-    <t-badge slot="right-icon" count="{{ utils.computeUnreadNum(item.messages) }}" class="wrapper" />
-  </t-cell>
-</scroll-view>
+<nav nav-type="title" title-text="消息"></nav>
+
+<t-tabs defaultValue="interaction" class="message-tabs">
+  <t-tab-panel label="互动消息" value="interaction">
+    <scroll-view class="message-list" scroll-y>
+      <t-cell
+        wx:for="{{ interactionList }}"
+        wx:key="id"
+        title="{{ item.title }}"
+        description="{{ item.content }}"
+        t-class-description="content {{ item.read ? '' : 'unread' }}"
+        hover
+        bind:tap="onInteractionTap"
+        data-id="{{ item.id }}"
+      >
+        <view slot="right-icon" class="time">{{ item.timeText }}</view>
+      </t-cell>
+      <view wx:if="{{ !interactionList.length }}" class="empty">暂无互动消息</view>
+    </scroll-view>
+  </t-tab-panel>
+
+  <t-tab-panel label="关注" value="following">
+    <scroll-view
+      class="message-list"
+      scroll-y
+      refresher-enabled
+      refresher-triggered="{{ loading }}"
+      bindrefresherrefresh="getMessageList"
+    >
+      <view class="hint">提示：在会话列表里可一键关注对方，关注后才能发消息。</view>
+      <t-cell
+        wx:for="{{ followingMessageList }}"
+        wx:key="index"
+        t-class-image="avatar"
+        t-class-description="content {{ utils.isRead(item.messages) ? '' : 'unread' }}"
+        image="{{ item.avatar }}"
+        title="{{ item.name }}"
+        description="{{ item.messages[item.messages.length - 1].content }}"
+        hover
+        bind:tap="toChat"
+        data-user-id="{{ item.userId }}"
+      >
+        <t-badge slot="right-icon" count="{{ utils.computeUnreadNum(item.messages) }}" class="wrapper" />
+      </t-cell>
+
+      <t-divider wx:if="{{ messageList.length }}" />
+      <t-cell
+        wx:for="{{ messageList }}"
+        wx:for-item="u"
+        wx:key="userId"
+        wx:if="{{ !followingIds.includes(u.userId) }}"
+        t-class-image="avatar"
+        image="{{ u.avatar }}"
+        title="{{ u.name }}"
+        description="点击右侧关注后可聊天"
+      >
+        <t-button
+          slot="right-icon"
+          size="small"
+          theme="primary"
+          variant="outline"
+          data-user-id="{{u.userId}}"
+          data-user-name="{{u.name}}"
+          data-user-avatar="{{u.avatar}}"
+          bind:tap="onFollowTap"
+        >
+          关注
+        </t-button>
+      </t-cell>
+      <view wx:if="{{ !followingMessageList.length }}" class="empty">你还没有关注的人</view>
+    </scroll-view>
+  </t-tab-panel>
+</t-tabs>

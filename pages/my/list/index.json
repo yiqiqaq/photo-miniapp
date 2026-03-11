@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "t-navbar": "tdesign-miniprogram/navbar/navbar",
+    "t-empty": "tdesign-miniprogram/empty/empty",
+    "card": "/components/card"
+  }
+}
+

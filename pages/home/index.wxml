@@ -21,6 +21,9 @@
               desc="{{item.desc}}"
               url="{{item.url}}"
               tags="{{item.tags}}"
+              watermark="{{item.watermark}}"
+              data-post-id="{{item.postId}}"
+              bindtap="onCardTap"
             />
           </view>
         </t-pull-down-refresh>
@@ -33,6 +36,9 @@
             desc="{{item.desc}}"
             url="{{item.url}}"
             tags="{{item.tags}}"
+            watermark="{{item.watermark}}"
+            data-post-id="{{item.postId}}"
+            bindtap="onCardTap"
           />
         </view>
       </t-tab-panel>

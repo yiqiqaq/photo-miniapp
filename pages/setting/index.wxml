@@ -12,7 +12,8 @@
       url="{{carditem.url}}"
       bordered="true"
       leftIcon="{{carditem.icon}}"
-      data-data="{{carditem}}"
+      data-title="{{carditem.title}}"
+      data-url="{{carditem.url}}"
       bindclick="onEleClick"
     />
   </t-cell-group>

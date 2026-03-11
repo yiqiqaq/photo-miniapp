@@ -1,4 +1,6 @@
 // pages/chat/index.js
+import { isFollowing } from '../../utils/social';
+
 const app = getApp();
 const { socket } = app.globalData; // 获取已连接的socketTask
 
@@ -13,11 +15,17 @@ Page({
     input: '', // 输入框内容
     anchor: '', // 消息列表滚动到 id 与之相同的元素的位置
     keyboardHeight: 0, // 键盘当前高度(px)
+    canSend: true,
   },
 
   /** 生命周期函数--监听页面加载 */
   onLoad(options) {
-    this.getOpenerEventChannel().on('update', this.update);
+    if (this.getOpenerEventChannel) {
+      const eventChannel = this.getOpenerEventChannel();
+      if (eventChannel && eventChannel.on) {
+        eventChannel.on('update', this.update);
+      }
+    }
   },
 
   /** 生命周期函数--监听页面初次渲染完成 */
@@ -45,7 +53,8 @@ Page({
 
   /** 更新数据 */
   update({ userId, avatar, name, messages }) {
-    this.setData({ userId, avatar, name, messages: [...messages] });
+    const canSend = isFollowing(userId);
+    this.setData({ userId, avatar, name, messages: [...messages], canSend });
     wx.nextTick(this.scrollToBottom);
   },
 
@@ -71,11 +80,37 @@ Page({
   sendMessage() {
     const { userId, messages, input: content } = this.data;
     if (!content) return;
-    const message = { messageId: null, from: 0, content, time: Date.now(), read: true };
+    if (!isFollowing(userId)) {
+      wx.showToast({ title: '关注后才能给作者发消息', icon: 'none' });
+      return;
+    }
+    const message = { messageId: null, from: 0, type: 'text', content, time: Date.now(), read: true };
     messages.push(message);
     this.setData({ input: '', messages });
     socket.send(JSON.stringify({ type: 'message', data: { userId, content } }));
     wx.nextTick(this.scrollToBottom);
+  },
+
+  chooseImage() {
+    const { userId, messages } = this.data;
+    if (!isFollowing(userId)) {
+      wx.showToast({ title: '关注后才能给作者发消息', icon: 'none' });
+      return;
+    }
+    wx.chooseImage({
+      count: 1,
+      sizeType: ['compressed'],
+      sourceType: ['album'],
+      success: (res) => {
+        const filePath = res.tempFilePaths?.[0];
+        if (!filePath) return;
+        const message = { messageId: null, from: 0, type: 'image', content: filePath, time: Date.now(), read: true };
+        messages.push(message);
+        this.setData({ messages });
+        socket.send(JSON.stringify({ type: 'message', data: { userId, image: filePath } }));
+        wx.nextTick(this.scrollToBottom);
+      },
+    });
   },
 
   /** 消息列表滚动到底部 */

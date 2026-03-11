@@ -1,9 +1,10 @@
 import request from '~/api/request';
+import { getTopViewedPosts } from '../../utils/views';
 
 Page({
   data: {
     historyWords: [],
-    popularWords: [],
+    rankList: [],
     searchValue: '',
     dialog: {
       title: '确认删除当前历史记录',
@@ -18,7 +19,7 @@ Page({
 
   onShow() {
     this.queryHistory();
-    this.queryPopular();
+    this.queryRank();
   },
 
   /**
@@ -38,20 +39,9 @@ Page({
     });
   },
 
-  /**
-   * 查询热门搜索
-   * @returns {Promise<void>}
-   */
-  async queryPopular() {
-    request('/api/searchPopular').then((res) => {
-      const { code, data } = res;
-
-      if (code === 200) {
-        const { popularWords = [] } = data;
-        this.setData({
-          popularWords,
-        });
-      }
+  queryRank() {
+    this.setData({
+      rankList: getTopViewedPosts(15),
     });
   },
 
@@ -148,12 +138,12 @@ Page({
     this.setHistoryWords(searchValue);
   },
 
-  handlePopularTap(e) {
-    const { popularWords } = this.data;
-    const { index } = e.currentTarget.dataset;
-    const searchValue = popularWords[index || 0] || '';
-
-    this.setHistoryWords(searchValue);
+  toPost(e) {
+    const { postId } = e.currentTarget.dataset;
+    if (!postId) return;
+    wx.navigateTo({
+      url: `/pages/post/index?id=${encodeURIComponent(postId)}`,
+    });
   },
 
   /**

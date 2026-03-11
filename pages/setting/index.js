@@ -11,8 +11,8 @@ Page({
           icon: 'app',
         },
         {
-          title: '通知设置',
-          url: '',
+          title: '消息通知',
+          url: '/pages/setting/notification/index',
           icon: 'notification',
         },
       ],
@@ -49,8 +49,11 @@ Page({
   },
 
   onEleClick(e) {
-    const { title, url } = e.currentTarget.dataset.data;
-    if (url) return;
-    this.onShowToast('#t-toast', title);
+    const { title, url } = e.currentTarget.dataset;
+    if (url) {
+      wx.navigateTo({ url });
+      return;
+    }
+    this.onShowToast('#t-toast', '后续更新后可使用');
   },
 });

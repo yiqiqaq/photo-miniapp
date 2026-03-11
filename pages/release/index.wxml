@@ -6,17 +6,47 @@
     </view>
     <view class="desc box">
       <view class="desc-label">添加描述</view>
-      <t-textarea t-class="desc-class" t-class-textarea="placeholder-class" placeholder="分享你此刻的想法" maxlength="500" disableDefaultPadding="{{true}}" indicator />
+      <t-textarea
+        t-class="desc-class"
+        t-class-textarea="placeholder-class"
+        placeholder="分享你此刻的想法"
+        maxlength="500"
+        disableDefaultPadding="{{true}}"
+        indicator
+        value="{{desc}}"
+        bind:change="onDescChange"
+      />
+    </view>
+    <view class="watermark box">
+      <t-cell title="水印文案" bordered="{{false}}">
+        <t-input
+          slot="note"
+          borderless
+          placeholder="例如：© 你的名字 / 小红书@xxx"
+          value="{{watermarkText}}"
+          bind:change="onWatermarkChange"
+          maxlength="30"
+        />
+      </t-cell>
     </view>
     <view class="taggroup box">
       <t-cell t-class-title="cell-title-class" t-class-note="cell-note-class" title="添加标签">
         <block wx:for="{{tags}}" wx:key="index">
-          <t-check-tag t-class="tag-class" size="medium" default-checked="{{index===0}}" variant="dark" content="#{{item}}" slot="note" />
+          <t-check-tag
+            t-class="tag-class"
+            size="medium"
+            checked="{{selectedTags.includes(item)}}"
+            variant="dark"
+            content="#{{item}}"
+            data-tag="{{item}}"
+            bind:change="onTagToggle"
+            slot="note"
+          />
         </block>
       </t-cell>
     </view>
     <view class="location box">
-      <t-cell title="所在位置" hover arrow leftIcon="location" bindtap="gotoMap" />
+      <t-cell title="所在位置" note="{{locationText || '可选'}}" hover arrow leftIcon="location" bindtap="gotoMap" />
     </view>
     <view class="btngroup box">
       <t-button t-class="btn-class" theme="light" icon="file-copy" content="存草稿" size="large" bindtap="saveDraft"></t-button>
@@ -24,3 +54,11 @@
     </view>
   </view>
 </view>
+
+<!-- 隐藏canvas：用于把水印“写死”到图片 -->
+<canvas
+  canvas-id="wmCanvas"
+  style="position: fixed; left: -9999px; top: -9999px; width: {{canvasW}}px; height: {{canvasH}}px;"
+  width="{{canvasW}}"
+  height="{{canvasH}}"
+/>

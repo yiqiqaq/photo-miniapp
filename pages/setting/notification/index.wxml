@@ -1,0 +1,22 @@
+<t-navbar title="消息通知" left-arrow />
+
+<view class="page notify-page">
+  <t-cell-group theme="card">
+    <t-cell title="被关注通知" bordered="{{false}}">
+      <t-switch slot="right-icon" value="{{settings.follow}}" bind:change="onToggle" data-key="follow" />
+    </t-cell>
+    <t-cell title="作品点赞通知" bordered="{{false}}">
+      <t-switch slot="right-icon" value="{{settings.like}}" bind:change="onToggle" data-key="like" />
+    </t-cell>
+    <t-cell title="用户消息接收通知" bordered="{{false}}">
+      <t-switch slot="right-icon" value="{{settings.message}}" bind:change="onToggle" data-key="message" />
+    </t-cell>
+  </t-cell-group>
+
+  <view class="tips">
+    <view class="tips__title">说明</view>
+    <view class="tips__item">关闭“用户消息接收通知”后，将不会增加未读红点数。</view>
+    <view class="tips__item">关闭“被关注/点赞通知”后，将不会生成对应互动消息。</view>
+  </view>
+</view>
+

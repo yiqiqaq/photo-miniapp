@@ -1,10 +1,26 @@
 @import '/variable.less';
 
 .custom-tab-bar {
-  --td-tab-bar-height: @tab-bar-height;
+  --td-tab-bar-height: calc(@tab-bar-height + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
 
   &-item {
     margin: 0;
     padding: 16rpx 24rpx;
   }
+}
+
+/* 缩小底部导航“消息”徽标尺寸 */
+.t-tab-bar-item .t-badge {
+  transform: scale(0.82);
+  transform-origin: top right;
+}
+
+.t-tab-bar-item .t-badge__inner {
+  min-width: 28rpx;
+  height: 28rpx;
+  line-height: 28rpx;
+  padding: 0 8rpx;
+  font-size: 18rpx;
+  border-radius: 999px;
 }

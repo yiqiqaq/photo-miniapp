@@ -1,5 +1,8 @@
 <view class="home-card">
-  <t-image t-class="home-card__image" src="{{url}}" mode="aspectFill" />
+  <view class="home-card__media">
+    <t-image t-class="home-card__image" src="{{url}}" mode="aspectFill" />
+    <view class="home-card__watermark" wx:if="{{watermark}}">{{watermark}}</view>
+  </view>
   <view class="home-card__info">
     <text>{{desc}}</text>
     <view class="home-card__tag-group">

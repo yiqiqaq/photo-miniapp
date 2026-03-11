@@ -1,4 +1,6 @@
 import request from '~/api/request';
+import { getFollowStats } from '../../utils/social';
+import { getViewStatsByDay } from '../../utils/views';
 
 Page({
   /**
@@ -11,8 +13,6 @@ Page({
     complete_rate_keyList: null,
     interactionSituationDataList: null,
     interaction_situation_keyList: null,
-    areaDataList: null,
-    areaDataKeysList: null,
     memberitemWidth: null,
     smallitemWidth: null,
   },
@@ -25,7 +25,6 @@ Page({
     this.getMemberData();
     this.getInteractionData();
     this.getCompleteRateData();
-    this.getAreaData();
   },
 
   /**
@@ -34,12 +33,30 @@ Page({
   getMemberData() {
     request('/dataCenter/member').then((res) => {
       const totalSituationData = res.data.template.succ.data.list;
+      const { follow7, unfollow7 } = getFollowStats(7);
+      const mapped = (totalSituationData || []).map((item) => {
+        if (item.name === 'PV') {
+          return {
+            ...item,
+            name: '七日关注数量',
+            number: String(follow7),
+          };
+        }
+        if (item.name === 'UV') {
+          return {
+            ...item,
+            name: '七日取消关注数量',
+            number: String(unfollow7),
+          };
+        }
+        return item;
+      });
       this.setData({
-        totalSituationDataList: totalSituationData,
+        totalSituationDataList: mapped,
       });
 
       // 计算每个.item元素的宽度
-      const itemWidth = `${(750 - 32 * (totalSituationData.length - 1)) / totalSituationData.length}rpx`;
+      const itemWidth = `${(750 - 32 * (mapped.length - 1)) / mapped.length}rpx`;
 
       // 更新.item元素的样式
       this.setData({
@@ -69,36 +86,19 @@ Page({
   },
 
   /**
-   * 完播率
+   * 浏览量（近7天）
    */
   getCompleteRateData() {
-    request('/dataCenter/complete-rate').then((res) => {
-      const completeRateData = res.data.template.succ.data.list;
-      this.setData({
-        completeRateDataList: completeRateData,
-        completeRateKeysList: Object.keys(completeRateData[0]),
-      });
-
-      // 计算每个.item元素的宽度
-      const itemHeight = `${380 / completeRateData.length}rpx`;
-
-      // 更新.item元素的样式
-      this.setData({
-        itemHeight: itemHeight,
-      });
+    const stats = getViewStatsByDay(7);
+    const max = stats.reduce((m, s) => (s.count > m ? s.count : m), 0) || 1;
+    const list = stats.map((s) => ({
+      time: s.label,
+      percentage: Math.round((s.count / max) * 100),
+      count: s.count,
+    }));
+    this.setData({
+      completeRateDataList: list,
     });
   },
 
-  /**
-   * 按区域统计
-   */
-  getAreaData() {
-    request('/dataCenter/area').then((res) => {
-      const areaData = res.data.template.succ.data.list;
-      this.setData({
-        areaDataList: areaData,
-        areaDataKeysList: Object.keys(areaData[0]),
-      });
-    });
-  },
 });

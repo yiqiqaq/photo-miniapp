@@ -1,5 +1,6 @@
 import Message from 'tdesign-miniprogram/message/index';
 import request from '~/api/request';
+import { getPosts } from '../../utils/posts';
 
 // 获取应用实例
 // const app = getApp()
@@ -17,6 +18,24 @@ Page({
     canIUseGetUserProfile: false,
     canIUseOpenData: wx.canIUse('open-data.type.userAvatarUrl') && wx.canIUse('open-data.type.userNickName'), // 如需尝试获取用户信息可改为false
   },
+  buildLocalCards() {
+    const posts = getPosts().filter((p) => p && p.status !== 'draft');
+    const toTag = (text) => ({ text, theme: 'primary' });
+    return posts.flatMap((p) =>
+      (p.images || []).map((img) => ({
+        postId: p.id,
+        url: img.url,
+        desc: p.desc || '',
+        tags: Array.isArray(p.tags) && p.tags.length ? p.tags.slice(0, 3).map(toTag) : [toTag('摄影')],
+        watermark: p.watermark || '© 摄影作品分享',
+        createdAt: p.createdAt || 0,
+      })),
+    );
+  },
+  mergeCards(remoteCards) {
+    const localCards = this.buildLocalCards();
+    return [...localCards, ...(Array.isArray(remoteCards) ? remoteCards : [])];
+  },
   // 生命周期
   async onReady() {
     const [cardRes, swiperRes] = await Promise.all([
@@ -24,9 +43,10 @@ Page({
       request('/home/swipers').then((res) => res.data),
     ]);
 
+    const merged = this.mergeCards(cardRes.data);
     this.setData({
-      cardInfo: cardRes.data,
-      focusCardInfo: cardRes.data.slice(0, 3),
+      cardInfo: merged,
+      focusCardInfo: merged.slice(0, 3),
       swiperList: swiperRes.data,
     });
   },
@@ -59,9 +79,11 @@ Page({
     ]);
 
     setTimeout(() => {
+      const merged = this.mergeCards(cardRes.data);
       this.setData({
         enable: false,
-        cardInfo: cardRes.data,
+        cardInfo: merged,
+        focusCardInfo: merged.slice(0, 3),
         swiperList: swiperRes.data,
       });
     }, 1500);
@@ -77,6 +99,13 @@ Page({
   goRelease() {
     wx.navigateTo({
       url: '/pages/release/index',
+    });
+  },
+  onCardTap(e) {
+    const { postId } = e.currentTarget.dataset;
+    if (!postId) return;
+    wx.navigateTo({
+      url: `/pages/post/index?id=${encodeURIComponent(postId)}`,
     });
   },
 });

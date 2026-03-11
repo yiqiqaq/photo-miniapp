@@ -15,6 +15,11 @@
       "pages": ["index"]
     },
     {
+      "root": "pages/my/list",
+      "name": "mylist",
+      "pages": ["index"]
+    },
+    {
       "root": "pages/chat",
       "name": "chat",
       "pages": ["index"]
@@ -37,11 +42,21 @@
     {
       "root": "pages/setting",
       "name": "setting",
-      "pages": ["index"]
+      "pages": ["index", "notification/index"]
     },
     {
       "root": "pages/release",
       "name": "release",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/post",
+      "name": "post",
+      "pages": ["index"]
+    },
+    {
+      "root": "pages/feedback",
+      "name": "feedback",
       "pages": ["index"]
     }
   ],

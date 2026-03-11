@@ -1,0 +1,20 @@
+<t-navbar title="{{title}}" left-arrow />
+
+<view class="page my-list-page">
+  <view wx:if="{{!cards.length}}">
+    <t-empty description="{{type === 'published' ? '还没有发布作品' : '还没有草稿'}}" />
+  </view>
+  <view wx:else class="card-list">
+    <card
+      wx:for="{{cards}}"
+      wx:key="postId"
+      desc="{{item.desc}}"
+      url="{{item.url}}"
+      tags="{{item.tags}}"
+      watermark="{{item.watermark}}"
+      data-post-id="{{item.postId}}"
+      bindtap="onCardTap"
+    />
+  </view>
+</view>
+

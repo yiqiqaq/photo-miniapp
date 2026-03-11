@@ -12,14 +12,19 @@
 
         <view wx:if="{{ item.from === 0 }}" class="message-area">
           <view class="message self">
-          <text space="nbsp">{{ item.content }}</text>
-          <t-loading
-            wx:if="{{ item.messageId === null }}"
-            t-class="loading"
-            theme="spinner"
-            size="32rpx"
-            class="wrapper"
-          />
+            <block wx:if="{{item.type === 'image'}}">
+              <image src="{{item.content}}" mode="aspectFill" style="max-width: 360rpx; max-height: 360rpx; border-radius: 16rpx;" />
+            </block>
+            <block wx:else>
+              <text space="nbsp">{{ item.content }}</text>
+            </block>
+            <t-loading
+              wx:if="{{ item.messageId === null }}"
+              t-class="loading"
+              theme="spinner"
+              size="32rpx"
+              class="wrapper"
+            />
           </view>
           <t-avatar image="{{ myAvatar }}" size="small" />
         </view>
@@ -27,7 +32,12 @@
         <view wx:else class="message-area">
           <t-avatar image="{{ avatar }}" size="small" />
           <view class="message other">
-          <text space="nbsp">{{ item.content }}</text>
+            <block wx:if="{{item.type === 'image'}}">
+              <image src="{{item.content}}" mode="aspectFill" style="max-width: 360rpx; max-height: 360rpx; border-radius: 16rpx;" />
+            </block>
+            <block wx:else>
+              <text space="nbsp">{{ item.content }}</text>
+            </block>
           </view>
         </view>
       </block>
@@ -43,8 +53,9 @@
       value="{{ input }}"
       type="text"
       confirm-type="send"
-      placeholder="请输入"
+      placeholder="{{ canSend ? '请输入' : '关注后才能发消息' }}"
       placeholder-style="color: #00000066"
+      disabled="{{ !canSend }}"
       adjust-position="{{ false }}"
       hold-keyboard
       confirm-hold
@@ -53,6 +64,9 @@
       bindinput="handleInput"
       bindconfirm="sendMessage"
     />
+    <view class="input-icon" bind:tap="chooseImage">
+      <t-icon name="image" size="40rpx" />
+    </view>
   </view>
-  <t-button class="send" theme="primary" shape="round" disabled="{{ !input }}" bind:tap="sendMessage">发送</t-button>
+  <t-button class="send" theme="primary" shape="round" disabled="{{ !input || !canSend }}" bind:tap="sendMessage">发送</t-button>
 </view>

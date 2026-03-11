@@ -1,0 +1,28 @@
+@import '/variable.less';
+
+.notify-page {
+  min-height: 100vh;
+  background: #fff;
+  padding: 24rpx 30rpx calc(env(safe-area-inset-bottom) + 24rpx);
+  box-sizing: border-box;
+}
+
+.tips {
+  margin-top: 24rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  background: #f7f7f7;
+  color: #00000099;
+  font-size: 24rpx;
+  line-height: 36rpx;
+
+  &__title {
+    color: #000000e6;
+    font-weight: 600;
+    margin-bottom: 10rpx;
+  }
+  &__item + &__item {
+    margin-top: 8rpx;
+  }
+}
+
